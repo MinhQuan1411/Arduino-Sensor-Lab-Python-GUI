@@ -4,6 +4,15 @@ Tổng hợp bài thực hành và bài kiểm tra môn **Cảm biến**. Arduin
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Danh sách bài
 
 | Bài | Arduino (`arduino/`) | Python (`python/`) | Giao thức Serial |
@@ -51,6 +60,24 @@ Tổng hợp bài thực hành và bài kiểm tra môn **Cảm biến**. Arduin
 - LM35: lấy trung bình 10–20 mẫu, dùng `analogReference(INTERNAL)` (1.1 V) để tăng độ phân giải lên khoảng 0.1 °C. So sánh có ngưỡng trễ (hysteresis) cho cảnh báo > 30 °C.
 - MQ-2: đọc thêm **ngõ ra analog** để biết nồng độ (ppm, sau khi hiệu chuẩn Rs/R0), làm nóng sensor 24–48 giờ trước khi dùng. Thêm còi báo.
 - Keypad: lưu mã trong EEPROM, khoá tạm sau 3 lần sai, tự đóng sau N giây. L298N: sửa khai báo LCD, thêm lùi/rẽ và điều khiển từ Python.
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Mã PIN khoá cửa viết cứng `2468` và công khai trong repo | `arduino/22project/22project.ino` | 🔴 Cao | Ai đọc repo cũng biết mã mở khoá servo; không thể đổi mã khi không nạp lại firmware | Đổi PIN trước khi nạp; lưu PIN trong EEPROM và cho phép đổi bằng thao tác quản trị |
+| 2 | PIN bị in ra Serial | `22project.ino` (`setup()` in gợi ý mật khẩu, `keypadEvent()` in từng phím) | 🔴 Cao | Ai cắm cáp USB và mở Serial Monitor là đọc được mã PIN và các phím vừa bấm | Bỏ dòng in mật khẩu ở `setup()`, không in phím bấm (chỉ in `*`) |
+| 3 | Không giới hạn số lần nhập sai | `22project.ino` (`checkPassword()`) | 🟠 Trung bình | PIN 4 số có 10.000 tổ hợp, có thể thử lần lượt | Khoá tạm 30–60 s sau 3–5 lần sai, tăng dần thời gian khoá |
+| 4 | Lệnh Serial không xác thực, không checksum | `python/DieuKhienServoPython.py`, `CodeArduinoServoDieuKhien.ino` | 🟡 Thấp | Bất kỳ chương trình nào mở được cổng COM đều điều khiển được cơ cấu chấp hành; nhiễu có thể tạo lệnh sai | Dùng khung lệnh có ký tự bắt đầu/kết thúc + checksum, phản hồi ACK; chỉ chạy trên máy tin cậy |
+| 5 | Cổng COM viết cứng (`COM3`, `COM4`, `COM7`) | các file trong `python/` | 🟡 Thấp | Mở nhầm cổng thiết bị khác | Cho chọn cổng khi chạy, kiểm tra thiết bị phản hồi đúng |
+| 6 | Thư viện không ghim phiên bản | `requirements.txt` | 🟡 Thấp | Cài vào thời điểm khác có thể kéo bản mới không tương thích hoặc bản đã bị lỗi bảo mật | Tạo môi trường ảo (`python -m venv .venv`), cài rồi `pip freeze > requirements.lock`; kiểm tra bằng `pip-audit` |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Đổi PIN `2468` và bỏ in PIN ra Serial trước khi dùng mô hình khoá cửa.
+- [ ] Đây là mô hình học tập: servo SG90 không phải cơ cấu khoá an toàn thật.
 
 ---
 *Bài thực hành môn Cảm biến · Arduino Uno, LM35, MQ-2, SG90, L298N, LCD 16×2 · Python (pyserial, Tkinter, Matplotlib).*
