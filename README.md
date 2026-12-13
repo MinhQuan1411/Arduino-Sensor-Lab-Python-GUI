@@ -6,12 +6,59 @@ Tổng hợp bài thực hành và bài kiểm tra môn **Cảm biến**. Arduin
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
+
+## 🧩 Sơ đồ khối hệ thống
+
+```mermaid
+flowchart LR
+    subgraph SEN["🔎 Cảm biến & nhập liệu"]
+        LM35["🌡️ LM35 · A0"]
+        MQ2["🌫️ MQ-2 · D8"]
+        POT["🎚️ Biến trở · A0"]
+        KP["🔢 Keypad 4×4"]
+    end
+    subgraph MCU["🎛️ Arduino Uno"]
+        ARD["Đọc ADC / GPIO<br/>xử lý lệnh Serial"]
+    end
+    subgraph ACT["⚙️ Cơ cấu chấp hành & hiển thị"]
+        LED["💡 LED 12 / 13 · xanh D6 / đỏ D7"]
+        SERVO["⚙️ Servo SG90"]
+        DC["🔄 Động cơ DC + L298N"]
+        LCD["📟 LCD 16×2 / I²C"]
+    end
+    subgraph PC["💻 Máy tính – Python"]
+        TK["🖥️ Tkinter<br/>On/Off · Start/Stop · góc servo"]
+        MPL["📈 Matplotlib<br/>đồ thị nhiệt độ thời gian thực"]
+    end
+    LM35 & MQ2 & POT & KP --> ARD
+    ARD --> LED & SERVO & DC & LCD
+    TK -->|"UART 9600<br/>o/x · 1/0 · S/P · góc"| ARD
+    ARD -->|"UART 9600<br/>tC,tF · 1/0 · góc"| MPL
+    ARD -.->|"phản hồi"| TK
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class LM35,MQ2,POT,KP input
+    class ARD ctrl
+    class LED,SERVO,DC,LCD out
+    class TK,MPL proc
+    style SEN fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style MCU fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style ACT fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style PC fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+```
+
+<sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 
 ## 1. Danh sách bài
 
